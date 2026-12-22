@@ -7,9 +7,10 @@ import { CartPage } from './pages/CartPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { GeniePage } from './pages/GeniePage';
+import { PaintSplashOverlay } from './components/PaintSplashOverlay';
 
 function AppShell() {
-  const { path, navigate, city, setCity, filters, setFilters, clearFilters, user, cart, toast } =
+  const { path, splashKey, navigate, city, setCity, filters, setFilters, clearFilters, user, cart, logout, toast } =
     useApp();
 
   const renderPage = () => {
@@ -43,6 +44,8 @@ function AppShell() {
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#0a0a0c]">
+      <PaintSplashOverlay triggerKey={splashKey} />
+
       <Navbar
         currentPath={path}
         city={city}
@@ -54,6 +57,10 @@ function AppShell() {
         onNavigate={navigate}
         onLogoClick={() => {
           clearFilters();
+          navigate('/');
+        }}
+        onLogout={() => {
+          logout();
           navigate('/');
         }}
       />

@@ -134,6 +134,98 @@
   will-change: transform;
 }
 
+/* Animated 6-digit OTP input sequence */
+.otp-container {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.otp-box {
+  width: 48px;
+  height: 58px;
+  border: 1.5px solid #d4d4d8;
+  border-radius: 12px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center;
+  color: #0a0a0c;
+  background: #fafafa;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  outline: none;
+}
+
+.otp-box:focus {
+  border: 2.5px solid #0a0a0c;
+  background: #ffffff;
+  box-shadow: none;
+  transform: translateY(-2px);
+}
+
+.otp-box-success {
+  border-color: #10b981;
+  color: #10b981;
+  background: #f0fdf4;
+  box-shadow: none;
+}
+
+.otp-box-error {
+  border-color: #ef4444;
+  color: #dc2626;
+  background: #fef2f2;
+  box-shadow: none;
+}
+
+@keyframes otp-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-8px);
+  }
+  40% {
+    transform: translateX(7px);
+  }
+  60% {
+    transform: translateX(-5px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-otp-shake {
+  animation: otp-shake 0.42s ease-in-out;
+}
+
+@keyframes paint-wave-sweep {
+  0% {
+    transform: translate3d(0, -100%, 0);
+  }
+  40% {
+    transform: translate3d(0, 0%, 0);
+  }
+  58% {
+    transform: translate3d(0, 0%, 0);
+  }
+  100% {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+.paint-wave {
+  will-change: transform;
+}
+
+.paint-wave-back {
+  animation: paint-wave-sweep 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.paint-wave-main {
+  animation: paint-wave-sweep 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.05s forwards;
+}
+
 @keyframes page-enter {
   0% {
     opacity: 0;
@@ -174,7 +266,8 @@
   .food-float-a,
   .food-float-b,
   .animate-page-enter,
-  .animate-auth-slide {
+  .animate-auth-slide,
+  .paint-wave {
     animation: none;
   }
 }

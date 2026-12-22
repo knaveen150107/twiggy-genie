@@ -101,6 +101,7 @@ def serialize_user(doc: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "id": str(doc["_id"]),
         "email": doc["email"],
+        "phone": doc.get("phone"),
         "name": doc["name"],
         "is_eval": bool(doc.get("is_eval", False)),
         "profile": doc.get("profile", {}),

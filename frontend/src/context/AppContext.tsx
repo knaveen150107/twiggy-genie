@@ -26,6 +26,7 @@ export interface SearchFilters {
 
 interface AppContextValue {
   path: string;
+  splashKey: number;
   navigate: (to: string) => void;
   city: string;
   setCity: (city: string) => void;
@@ -57,6 +58,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [path, setPath] = useState<string>(() => window.location.pathname || '/');
+  const [splashKey, setSplashKey] = useState<number>(0);
   const [city, setCity] = useState<string>('Bengaluru');
   const [filters, setFiltersState] = useState<SearchFilters>(DEFAULT_FILTERS);
   const [user, setUser] = useState<User | null>(null);
@@ -72,9 +74,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const navigate = useCallback((to: string) => {
-    if (window.location.pathname !== to) {
-      window.history.pushState({}, '', to);
+    const authRoutes = new Set(['/login', '/register', '/profile']);
+    const currentPath = window.location.pathname || '/';
+    if (currentPath === to) return;
+
+    const shouldSplash = authRoutes.has(to) || authRoutes.has(currentPath);
+    if (shouldSplash) {
+      setSplashKey((k) => k + 1);
+      window.setTimeout(() => {
+        window.history.pushState({}, '', to);
+        setPath(to);
+        window.scrollTo({ top: 0 });
+      }, 390);
+      return;
     }
+
+    window.history.pushState({}, '', to);
     setPath(to);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -187,6 +202,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     <AppContext.Provider
       value={{
         path,
+        splashKey,
         navigate,
         city,
         setCity,

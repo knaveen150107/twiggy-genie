@@ -20,6 +20,7 @@ DISHES_COL = "dishes"
 CARTS_COL = "carts"
 ORDERS_COL = "orders"
 CONFIRMATIONS_COL = "confirmations"
+OTPS_COL = "otps"
 
 
 class MongoManager:
@@ -66,6 +67,7 @@ async def ensure_indexes(db: AsyncIOMotorDatabase) -> None:
     await db[USERS_COL].create_indexes(
         [
             IndexModel([("email", ASCENDING)], unique=True, name="uniq_users_email"),
+            IndexModel([("phone", ASCENDING)], unique=True, sparse=True, name="uniq_users_phone"),
             IndexModel([("is_eval", ASCENDING)], name="idx_users_is_eval"),
         ]
     )
@@ -102,6 +104,12 @@ async def ensure_indexes(db: AsyncIOMotorDatabase) -> None:
         [
             IndexModel([("user_id", ASCENDING)], name="idx_confirm_user"),
             IndexModel([("expires_at", ASCENDING)], expireAfterSeconds=0, name="ttl_confirm_expires"),
+        ]
+    )
+    await db[OTPS_COL].create_indexes(
+        [
+            IndexModel([("target", ASCENDING)], name="idx_otps_target"),
+            IndexModel([("expires_at", ASCENDING)], expireAfterSeconds=0, name="ttl_otps_expires"),
         ]
     )
 

@@ -1,4 +1,4 @@
-import { Search, ShoppingBag, User as UserIcon } from 'lucide-react';
+import { LogOut, Search, ShoppingBag, User as UserIcon } from 'lucide-react';
 import { type Cart, type User } from '../types';
 
 interface NavbarProps {
@@ -11,12 +11,14 @@ interface NavbarProps {
   cart: Cart | null;
   onNavigate: (to: string) => void;
   onLogoClick: () => void;
+  onLogout: () => void;
 }
 
 export function Navbar({
   currentPath,
   onNavigate,
   onLogoClick,
+  onLogout,
   user,
   cart,
 }: NavbarProps) {
@@ -121,6 +123,16 @@ export function Navbar({
               >
                 <UserIcon className="h-4 w-4" />
                 <span className="max-w-[110px] truncate">{user.name}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onLogout}
+                title="Logout"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3.5 text-sm font-semibold text-red-700 transition-colors hover:bg-red-100"
+              >
+                <LogOut className="h-4 w-4" />
+                <span className="hidden sm:inline">Logout</span>
               </button>
             </>
           ) : (

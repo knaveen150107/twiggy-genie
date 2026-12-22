@@ -365,3 +365,86 @@ async def test_high_value_approval_and_cancel_in_placed(test_ctx):
     assert cancelled.status_code == 200
     assert cancelled.json()["status"] == "CANCELLED"
 
+
+@pytest.mark.asyncio
+async def test_otp_login_flow(test_ctx):
+    ac, _db = test_ctx
+
+    # Unregistered email MUST be rejected before issuing OTP
+    unreg = await ac.post("/api/auth/otp/request", json={"email": "otpuser@example.com"})
+    assert unreg.status_code == 404
+
+    # Register user first
+    reg = await ac.post(
+        "/api/auth/register",
+        json={"email": "otpuser@example.com", "password": "strongpassword123", "name": "OTP User"},
+    )
+    assert reg.status_code == 201
+
+    # Request OTP for registered email
+    req = await ac.post("/api/auth/otp/request", json={"email": "otpuser@example.com"})
+    assert req.status_code == 200
+    body = req.json()
+    assert body["expires_in_seconds"] == 300
+    otp = body["dev_otp"]
+    assert otp is not None and len(otp) == 6 and otp.isdigit()
+
+    # Wrong OTP rejected
+    wrong_otp = "000000" if otp != "000000" else "999999"
+    bad = await ac.post(
+        "/api/auth/otp/verify",
+        json={"email": "otpuser@example.com", "otp": wrong_otp},
+    )
+    assert bad.status_code == 401
+
+    # Valid OTP verifies and signs into registered account
+    ok = await ac.post(
+        "/api/auth/otp/verify",
+        json={"email": "otpuser@example.com", "otp": otp},
+    )
+    assert ok.status_code == 200
+    token = ok.json()["token"]
+    assert ok.json()["user"]["email"] == "otpuser@example.com"
+
+    me = await ac.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert me.status_code == 200
+
+    # Replaying the same OTP fails
+    replay = await ac.post(
+        "/api/auth/otp/verify",
+        json={"email": "otpuser@example.com", "otp": otp},
+    )
+    assert replay.status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_phone_register_uniqueness(test_ctx):
+    ac, _db = test_ctx
+
+    # Register with phone number
+    reg = await ac.post(
+        "/api/auth/register",
+        json={
+            "email": "phoneuser@example.com",
+            "password": "strongpassword123",
+            "name": "Phone User",
+            "phone": "9876543210",
+        },
+    )
+    assert reg.status_code == 201
+    assert reg.json()["user"]["phone"] == "+919876543210"
+
+    # Duplicate phone number rejected
+    dup = await ac.post(
+        "/api/auth/register",
+        json={
+            "email": "otherphone@example.com",
+            "password": "strongpassword123",
+            "name": "Other User",
+            "phone": "+919876543210",
+        },
+    )
+    assert dup.status_code == 409
+
+
+

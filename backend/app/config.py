@@ -41,6 +41,12 @@ class Settings(BaseSettings):
     # Safety thresholds (used in Day 2/3 as well)
     high_value_order_threshold: int = 2000
 
+    # Brevo transactional email & SMS (OTP delivery)
+    brevo_api_key: str = ""
+    brevo_sender_email: str = ""
+    brevo_sender_name: str = "Twiggy"
+    brevo_sms_sender: str = "Twiggy"
+
     @property
     def cors_origin_list(self) -> List[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

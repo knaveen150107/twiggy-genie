@@ -74,10 +74,22 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export const api = {
   // Auth
-  async register(email: string, password: string, name: string, profile: UserProfile): Promise<AuthResponse> {
+  async register(
+    email: string,
+    password: string,
+    name: string,
+    profile: UserProfile,
+    phone?: string,
+  ): Promise<AuthResponse> {
     const res = await request<AuthResponse>('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ email, password, name, profile }),
+      body: JSON.stringify({
+        email,
+        password,
+        name,
+        phone: phone?.trim() || undefined,
+        profile,
+      }),
     });
     setStoredToken(res.token);
     return res;
@@ -87,6 +99,27 @@ export const api = {
     const res = await request<AuthResponse>('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
+    });
+    setStoredToken(res.token);
+    return res;
+  },
+
+  async requestOtp(email: string): Promise<{
+    message: string;
+    email: string;
+    expires_in_seconds: number;
+    dev_otp?: string | null;
+  }> {
+    return request('/api/auth/otp/request', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  },
+
+  async verifyOtp(email: string, otp: string): Promise<AuthResponse> {
+    const res = await request<AuthResponse>('/api/auth/otp/verify', {
+      method: 'POST',
+      body: JSON.stringify({ email, otp }),
     });
     setStoredToken(res.token);
     return res;

@@ -82,3 +82,20 @@ def normalize_allergens(values: list[str] | None) -> list[str]:
             seen.add(norm)
             out.append(norm)
     return out
+
+
+def normalize_phone(value: str | None) -> str | None:
+    """Normalize a phone number to E.164 format (defaults 10-digit Indian numbers to +91)."""
+    if value is None:
+        return None
+    raw = value.strip()
+    if not raw:
+        return None
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    if raw.startswith("+") and 10 <= len(digits) <= 15:
+        return f"+{digits}"
+    if len(digits) == 10:
+        return f"+91{digits}"
+    if 11 <= len(digits) <= 15:
+        return f"+{digits}"
+    raise ValueError(f"Invalid phone number: {value!r}. Enter a 10-digit number or E.164 format (+91...).")

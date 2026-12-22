@@ -13,6 +13,7 @@ export interface UserProfile {
 export interface User {
   id: string;
   email: string;
+  phone?: string | null;
   name: string;
   is_eval: boolean;
   profile: UserProfile;

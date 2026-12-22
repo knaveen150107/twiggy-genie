@@ -5,9 +5,9 @@ from __future__ import annotations
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
-from app.models import normalize_allergens, normalize_diet
+from app.models import normalize_allergens, normalize_diet, normalize_phone
 
 
 # ---------- Auth & Profile ----------
@@ -37,7 +37,13 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=6, max_length=128)
     name: str = Field(min_length=1, max_length=100)
+    phone: Optional[str] = Field(default=None, max_length=20)
     profile: UserProfile = Field(default_factory=UserProfile)
+
+    @field_validator("phone", mode="before")
+    @classmethod
+    def _clean_phone(cls, v: Optional[str]) -> Optional[str]:
+        return normalize_phone(v)
 
 
 class LoginRequest(BaseModel):
@@ -50,6 +56,7 @@ class UserResponse(BaseModel):
 
     id: str
     email: str
+    phone: Optional[str] = None
     name: str
     is_eval: bool = False
     profile: UserProfile
@@ -85,6 +92,25 @@ class EvalTokenResponse(BaseModel):
     """Exact response shape required by the project specification."""
 
     token: str
+
+
+class OtpRequestPayload(BaseModel):
+    email: EmailStr
+
+
+class OtpRequestResponse(BaseModel):
+    message: str
+    email: str
+    expires_in_seconds: int
+    dev_otp: Optional[str] = Field(
+        default=None,
+        description="Returned only when APP_ENV=development and real email delivery did not complete.",
+    )
+
+
+class OtpVerifyPayload(BaseModel):
+    email: EmailStr
+    otp: str = Field(pattern=r"^\d{6}$", description="6-digit numeric OTP code")
 
 
 # ---------- Catalog ----------
