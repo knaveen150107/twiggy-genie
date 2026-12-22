@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+@theme {
+  --color-twiggy-orange: #ff6501;
+  --color-twiggy-orange-hover: #e65a00;
+  --color-twiggy-amber: #ff7a1a;
+  --color-twiggy-green: #1ba672;
+  --color-twiggy-ink: #0a0a0c;
+  --color-twiggy-muted: #52525b;
+  --color-twiggy-border: #e5e7eb;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes thali-spin {
+  from {
+    transform: rotate(0deg) scale(1.32);
+  }
+  to {
+    transform: rotate(360deg) scale(1.32);
+  }
+}
+
+@keyframes ring-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.animate-thali-spin {
+  animation: thali-spin 22s linear infinite;
+  will-change: transform;
+}
+
+.animate-ring-spin {
+  animation: ring-spin 36s linear infinite;
+}
+
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) translateX(0px) scaleX(0.8) scaleY(0.7);
+  }
+  20% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 0.55;
+    transform: translateY(-32px) translateX(10px) scaleX(1.15) scaleY(1.15);
+  }
+  80% {
+    opacity: 0.25;
+    transform: translateY(-76px) translateX(-8px) scaleX(1.35) scaleY(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-115px) translateX(6px) scaleX(1.55) scaleY(1.55);
+  }
+}
+
+.steam-wisp {
+  animation: steam-rise 3.8s ease-out infinite;
+  filter: blur(5px);
+  will-change: transform, opacity;
+}
+
+.steam-delay-1 {
+  animation-delay: 0s;
+}
+.steam-delay-2 {
+  animation-delay: 0.9s;
+  animation-duration: 4.2s;
+}
+.steam-delay-3 {
+  animation-delay: 1.8s;
+  animation-duration: 3.5s;
+}
+.steam-delay-4 {
+  animation-delay: 2.6s;
+  animation-duration: 4.4s;
+}
+.steam-delay-5 {
+  animation-delay: 1.3s;
+  animation-duration: 4.0s;
+}
+
+@keyframes food-drift-a {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(18px, -24px, 0) rotate(14deg);
+  }
+}
+
+@keyframes food-drift-b {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-20px, 22px, 0) rotate(-16deg);
+  }
+}
+
+.food-float-a {
+  animation: food-drift-a 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.food-float-b {
+  animation: food-drift-b 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes page-enter {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-page-enter {
+  animation: page-enter 0.24s ease-out both;
+}
+
+@keyframes auth-slide {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-auth-slide {
+  animation: auth-slide 0.2s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-thali-spin,
+  .animate-ring-spin {
+    animation: none;
+    transform: scale(1.32);
+  }
+  .steam-wisp {
+    display: none;
+  }
+  .food-float-a,
+  .food-float-b,
+  .animate-page-enter,
+  .animate-auth-slide {
+    animation: none;
+  }
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(2, 6, 12, 0.55);
+  backdrop-filter: blur(4px);
+}
