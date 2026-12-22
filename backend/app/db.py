@@ -115,7 +115,12 @@ async def ensure_indexes(db: AsyncIOMotorDatabase) -> None:
 
 
 def get_database() -> AsyncIOMotorDatabase:
-    """FastAPI dependency returning the active Motor database handle."""
+    """FastAPI dependency returning the active Motor database handle (lazy-init safe for serverless)."""
     if mongo.db is None:
-        raise RuntimeError("MongoDB database is not initialized")
+        settings = get_settings()
+        mongo.client = AsyncIOMotorClient(
+            settings.mongodb_uri,
+            **_client_kwargs(settings.mongodb_uri),
+        )
+        mongo.db = mongo.client[settings.mongodb_db_name]
     return mongo.db
