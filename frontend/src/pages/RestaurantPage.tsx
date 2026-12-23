@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { api, ApiError } from '../lib/api';
-import { getCuisineImage, getPriceBandLabel } from '../lib/images';
+import { getCuisineImage, getDishImage, getPriceBandLabel } from '../lib/images';
 import { ALLERGEN_OPTIONS, type Dish, type Restaurant } from '../types';
 import { VegBadge } from '../components/VegBadge';
 
@@ -273,7 +273,7 @@ export function RestaurantPage({ restaurantId }: RestaurantPageProps) {
                     <div className="flex shrink-0 flex-col items-center">
                       <div className="relative h-24 w-28 overflow-hidden rounded-xl bg-[#f4f4f5]">
                         <img
-                          src={getCuisineImage(restaurant.cuisine)}
+                          src={getDishImage(dish.name, restaurant.cuisine)}
                           alt={dish.name}
                           loading="lazy"
                           className="h-full w-full object-cover"

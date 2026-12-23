@@ -11,8 +11,34 @@ const CUISINE_IMAGE_MAP: Record<string, string> = {
 
 export const HERO_IMAGE = '/images/hero-banner.jpg';
 
+const DISH_KEYWORD_IMAGES: Array<[string[], string]> = [
+  [['idli', 'medu vada', 'rava upma'], '/images/dish-idli.jpg'],
+  [['dosa'], '/images/south-indian.jpg'],
+  [['gulab jamun'], '/images/dish-gulab-jamun.jpg'],
+  [['brownie', 'chocolate'], '/images/dish-brownie.jpg'],
+  [['rasmalai', 'custard', 'chikki'], '/images/desserts.jpg'],
+  [['vada pav', 'dabeli', 'pav bhaji'], '/images/dish-vada-pav.jpg'],
+  [['pani puri', 'bhel', 'chaat', 'roll', 'chole'], '/images/street-food.jpg'],
+  [['prawn', 'crab', 'fish fry'], '/images/dish-prawn-curry.jpg'],
+  [['dal makhani', 'dal', 'rogan josh', 'jeera rice'], '/images/dish-dal-makhani.jpg'],
+  [['biryani', 'pulao', 'lemon rice'], '/images/biryani.jpg'],
+  [['noodle', 'manchurian', 'fried rice', 'chilli paneer', 'kung pao'], '/images/chinese.jpg'],
+  [['salad', 'quinoa', 'millet', 'khichdi', 'bowl', 'sprouts'], '/images/healthy.jpg'],
+  [['paneer', 'butter chicken', 'chettinad', 'paratha', 'thali'], '/images/north-indian.jpg'],
+];
+
 export function getCuisineImage(cuisine: string): string {
   return CUISINE_IMAGE_MAP[cuisine] ?? HERO_IMAGE;
+}
+
+export function getDishImage(dishName: string, cuisine: string): string {
+  const lower = dishName.toLowerCase();
+  for (const [keywords, img] of DISH_KEYWORD_IMAGES) {
+    if (keywords.some((k) => lower.includes(k))) {
+      return img;
+    }
+  }
+  return getCuisineImage(cuisine);
 }
 
 export function getPriceBandLabel(band: number): string {

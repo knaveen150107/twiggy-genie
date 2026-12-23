@@ -74,11 +74,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const navigate = useCallback((to: string) => {
-    const authRoutes = new Set(['/login', '/register', '/profile']);
     const currentPath = window.location.pathname || '/';
     if (currentPath === to) return;
 
-    const shouldSplash = authRoutes.has(to) || authRoutes.has(currentPath);
+    const isAuthRoute = (p: string) => p === '/login' || p === '/register';
+    const shouldSplash =
+      (currentPath === '/' && isAuthRoute(to)) ||
+      (isAuthRoute(currentPath) && to === '/');
     if (shouldSplash) {
       setSplashKey((k) => k + 1);
       window.setTimeout(() => {

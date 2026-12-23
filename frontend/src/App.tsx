@@ -2,6 +2,7 @@ import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/Navbar';
 import { HomePage } from './pages/HomePage';
+import { DashboardPage } from './pages/DashboardPage';
 import { RestaurantPage } from './pages/RestaurantPage';
 import { CartPage } from './pages/CartPage';
 import { OrdersPage } from './pages/OrdersPage';
@@ -38,7 +39,7 @@ function AppShell() {
       case '/genie':
         return <GeniePage />;
       default:
-        return <HomePage />;
+        return user ? <DashboardPage /> : <HomePage />;
     }
   };
 
