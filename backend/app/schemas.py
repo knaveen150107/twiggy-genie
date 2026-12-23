@@ -113,6 +113,12 @@ class OtpVerifyPayload(BaseModel):
     otp: str = Field(pattern=r"^\d{6}$", description="6-digit numeric OTP code")
 
 
+class OtpResetPasswordPayload(BaseModel):
+    email: EmailStr
+    otp: str = Field(pattern=r"^\d{6}$", description="6-digit numeric OTP code")
+    new_password: str = Field(min_length=6, max_length=128)
+
+
 # ---------- Catalog ----------
 
 

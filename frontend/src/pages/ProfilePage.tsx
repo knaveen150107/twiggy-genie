@@ -37,9 +37,11 @@ export function ProfilePage({ initialTab = 'login' }: ProfilePageProps) {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
 
-  // OTP login state (email only)
+  // Forgot password OTP reset state
+  const [forgotMode, setForgotMode] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
   const [otpStatus, setOtpStatus] = useState<OtpStatus>('idle');
   const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(0);
@@ -62,8 +64,10 @@ export function ProfilePage({ initialTab = 'login' }: ProfilePageProps) {
   useEffect(() => {
     setTab(initialTab);
     setError(null);
+    setForgotMode(false);
     setOtpSent(false);
     setOtpCode('');
+    setNewPassword('');
     setOtpStatus('idle');
     setDevOtpHint(null);
   }, [initialTab]);
@@ -113,22 +117,25 @@ export function ProfilePage({ initialTab = 'login' }: ProfilePageProps) {
           budget: budget ? Number(budget) : null,
         });
       } else if (tab === 'login') {
-        if (!otpSent) {
+        if (!forgotMode) {
+          await api.login(email, password);
+        } else if (!otpSent) {
           await handleSendOtp();
           return;
-        }
-        if (otpCode.trim().length !== 6) {
-          setOtpStatus('error');
-          setError('Please enter all 6 digits of the OTP.');
-          return;
-        }
-        try {
-          await api.verifyOtp(email.trim(), otpCode.trim());
-          setOtpStatus('success');
-          await new Promise((r) => window.setTimeout(r, 650));
-        } catch (otpErr) {
-          setOtpStatus('error');
-          throw otpErr;
+        } else {
+          if (otpCode.trim().length !== 6) {
+            setOtpStatus('error');
+            setError('Please enter all 6 digits of the OTP.');
+            return;
+          }
+          try {
+            await api.resetPasswordWithOtp(email.trim(), otpCode.trim(), newPassword);
+            setOtpStatus('success');
+            await new Promise((r) => window.setTimeout(r, 650));
+          } catch (otpErr) {
+            setOtpStatus('error');
+            throw otpErr;
+          }
         }
       } else {
         await api.register(
@@ -408,16 +415,20 @@ export function ProfilePage({ initialTab = 'login' }: ProfilePageProps) {
           <div className="mb-6">
             <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0a0a0c]">
               {tab === 'login'
-                ? 'Welcome back'
+                ? forgotMode
+                  ? 'Reset your password'
+                  : 'Welcome back'
                 : tab === 'register'
                   ? 'Create your account'
                   : 'Quick eval session'}
             </h1>
             <p className="mt-1.5 text-sm text-[#52525b]">
               {tab === 'login'
-                ? 'Sign in to browse menus, manage your cart, and track orders.'
+                ? forgotMode
+                  ? 'Enter your registered email to receive a 6-digit OTP and set a new password.'
+                  : 'Sign in with your email and password to manage your cart and orders.'
                 : tab === 'register'
-                  ? 'Set your dietary preferences once and order safely everywhere.'
+                  ? 'Set up your account in seconds.'
                   : 'Instantly spin up a fresh profile with diet & allergen rules.'}
             </p>
           </div>
@@ -503,7 +514,7 @@ export function ProfilePage({ initialTab = 'login' }: ProfilePageProps) {
                     <input
                       type="email"
                       required
-                      disabled={tab === 'login' && otpSent}
+                      disabled={tab === 'login' && forgotMode && otpSent}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
@@ -512,8 +523,49 @@ export function ProfilePage({ initialTab = 'login' }: ProfilePageProps) {
                   </div>
                 </label>
 
-                {tab === 'login' && otpSent && (
-                  <div className="space-y-2.5">
+                {tab === 'login' && !forgotMode && (
+                  <label className="block">
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#27272a]">Password</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setForgotMode(true);
+                          setOtpSent(false);
+                          setOtpCode('');
+                          setNewPassword('');
+                          setOtpStatus('idle');
+                          setError(null);
+                        }}
+                        className="text-xs font-semibold text-[#ff6501] hover:underline"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
+                    <div className="relative">
+                      <Lock className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#71717a]" />
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full rounded-2xl border border-[#e5e7eb] bg-[#fafafa] py-3 pr-11 pl-11 text-sm text-[#0a0a0c] placeholder-[#9ca3af] transition-colors focus:border-[#ff6501] focus:bg-white focus:ring-2 focus:ring-[#ff6501]/15 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="absolute top-1/2 right-3.5 -translate-y-1/2 rounded-full p-1 text-[#71717a] hover:bg-[#e5e7eb]/60 hover:text-[#0a0a0c]"
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </label>
+                )}
+
+                {tab === 'login' && forgotMode && otpSent && (
+                  <div className="space-y-3">
                     {devOtpHint && (
                       <div className="rounded-xl border border-[#ff6501]/30 bg-[#fff8f3] px-3.5 py-2 text-xs text-[#27272a]">
                         Dev mode OTP: <strong className="font-mono text-[#ff6501] tracking-widest">{devOtpHint}</strong>
@@ -556,6 +608,50 @@ export function ProfilePage({ initialTab = 'login' }: ProfilePageProps) {
                         {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend OTP'}
                       </button>
                     </div>
+
+                    <label className="block">
+                      <span className="mb-1.5 block text-xs font-semibold text-[#27272a]">
+                        New password
+                      </span>
+                      <div className="relative">
+                        <Lock className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#71717a]" />
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          minLength={6}
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          placeholder="At least 6 characters"
+                          className="w-full rounded-2xl border border-[#e5e7eb] bg-[#fafafa] py-3 pr-11 pl-11 text-sm text-[#0a0a0c] placeholder-[#9ca3af] transition-colors focus:border-[#ff6501] focus:bg-white focus:ring-2 focus:ring-[#ff6501]/15 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          className="absolute top-1/2 right-3.5 -translate-y-1/2 rounded-full p-1 text-[#71717a] hover:bg-[#e5e7eb]/60 hover:text-[#0a0a0c]"
+                        >
+                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
+                    </label>
+                  </div>
+                )}
+
+                {tab === 'login' && forgotMode && (
+                  <div className="text-right">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setForgotMode(false);
+                        setOtpSent(false);
+                        setOtpCode('');
+                        setOtpStatus('idle');
+                        setError(null);
+                      }}
+                      className="text-xs font-semibold text-[#52525b] hover:text-[#0a0a0c] hover:underline"
+                    >
+                      Back to password login
+                    </button>
                   </div>
                 )}
 
@@ -677,11 +773,13 @@ export function ProfilePage({ initialTab = 'login' }: ProfilePageProps) {
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {tab === 'login'
-                ? otpSent
-                  ? otpStatus === 'success'
-                    ? 'Verified!'
-                    : 'Verify OTP & Sign In'
-                  : 'Send 6-Digit OTP'
+                ? forgotMode
+                  ? otpSent
+                    ? otpStatus === 'success'
+                      ? 'Password Reset!'
+                      : 'Reset Password & Sign In'
+                    : 'Send 6-Digit OTP'
+                  : 'Sign In'
                 : tab === 'register'
                   ? 'Create Account'
                   : 'Start Eval Session'}

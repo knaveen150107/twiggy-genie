@@ -418,6 +418,43 @@ async def test_otp_login_flow(test_ctx):
 
 
 @pytest.mark.asyncio
+async def test_forgot_password_otp_reset_flow(test_ctx):
+    ac, _db = test_ctx
+
+    reg = await ac.post(
+        "/api/auth/register",
+        json={"email": "resetme@example.com", "password": "oldpassword123", "name": "Reset User"},
+    )
+    assert reg.status_code == 201
+
+    req = await ac.post("/api/auth/otp/request", json={"email": "resetme@example.com"})
+    assert req.status_code == 200
+    otp = req.json()["dev_otp"]
+
+    # Reset password via OTP
+    reset = await ac.post(
+        "/api/auth/otp/reset-password",
+        json={"email": "resetme@example.com", "otp": otp, "new_password": "newpassword456"},
+    )
+    assert reset.status_code == 200
+    assert reset.json()["token"]
+
+    # Old password no longer works
+    old_login = await ac.post(
+        "/api/auth/login",
+        json={"email": "resetme@example.com", "password": "oldpassword123"},
+    )
+    assert old_login.status_code == 401
+
+    # New password works
+    new_login = await ac.post(
+        "/api/auth/login",
+        json={"email": "resetme@example.com", "password": "newpassword456"},
+    )
+    assert new_login.status_code == 200
+
+
+@pytest.mark.asyncio
 async def test_phone_register_uniqueness(test_ctx):
     ac, _db = test_ctx
 

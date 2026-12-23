@@ -125,6 +125,19 @@ export const api = {
     return res;
   },
 
+  async resetPasswordWithOtp(
+    email: string,
+    otp: string,
+    new_password: string,
+  ): Promise<AuthResponse> {
+    const res = await request<AuthResponse>('/api/auth/otp/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ email, otp, new_password }),
+    });
+    setStoredToken(res.token);
+    return res;
+  },
+
   async createEvalToken(profile: {
     diet?: string | null;
     allergens: string[];

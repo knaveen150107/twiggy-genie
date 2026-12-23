@@ -24,6 +24,7 @@ from app.schemas import (
     LoginRequest,
     OtpRequestPayload,
     OtpRequestResponse,
+    OtpResetPasswordPayload,
     OtpVerifyPayload,
     RegisterRequest,
     UserProfile,
@@ -231,7 +232,40 @@ async def verify_otp(
 ) -> AuthResponse:
     """Verify a 6-digit email OTP and sign in to the registered account."""
     email = str(payload.email).lower().strip()
+    user_doc = await _consume_email_otp(db, email, payload.otp)
+    token = create_access_token(
+        str(user_doc["_id"]),
+        {"email": user_doc["email"], "is_eval": bool(user_doc.get("is_eval", False))},
+    )
+    return AuthResponse(token=token, user=UserResponse(**serialize_user(user_doc)))
 
+
+@router.post("/api/auth/otp/reset-password", response_model=AuthResponse)
+async def reset_password_with_otp(
+    payload: OtpResetPasswordPayload,
+    db: AsyncIOMotorDatabase = Depends(get_database),
+) -> AuthResponse:
+    """Verify a 6-digit email OTP, update the user's password, and sign them in."""
+    email = str(payload.email).lower().strip()
+    user_doc = await _consume_email_otp(db, email, payload.otp)
+    new_hash = hash_password(payload.new_password)
+    await db[USERS_COL].update_one(
+        {"_id": user_doc["_id"]},
+        {"$set": {"password_hash": new_hash}},
+    )
+    updated_user = {**user_doc, "password_hash": new_hash}
+    token = create_access_token(
+        str(updated_user["_id"]),
+        {"email": updated_user["email"], "is_eval": bool(updated_user.get("is_eval", False))},
+    )
+    return AuthResponse(token=token, user=UserResponse(**serialize_user(updated_user)))
+
+
+async def _consume_email_otp(
+    db: AsyncIOMotorDatabase,
+    email: str,
+    otp_code: str,
+) -> Dict[str, Any]:
     otp_doc = await db[OTPS_COL].find_one(
         {"target": email, "used": False},
         sort=[("created_at", -1)],
@@ -262,7 +296,7 @@ async def verify_otp(
         )
 
     expected_hash = otp_doc["otp_hash"]
-    provided_hash = _hash_otp(email, payload.otp.strip())
+    provided_hash = _hash_otp(email, otp_code.strip())
     if not hmac.compare_digest(expected_hash, provided_hash):
         new_attempts = attempts + 1
         update_fields: Dict[str, Any] = {"attempts": new_attempts}
@@ -286,9 +320,4 @@ async def verify_otp(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="No account registered with this email address. Please register first.",
         )
-
-    token = create_access_token(
-        str(user_doc["_id"]),
-        {"email": user_doc["email"], "is_eval": bool(user_doc.get("is_eval", False))},
-    )
-    return AuthResponse(token=token, user=UserResponse(**serialize_user(user_doc)))
+    return user_doc
