@@ -1,8 +1,10 @@
-"""MongoDB Atlas async connection management and index initialization."""
+"""MongoDB Atlas async connection management (serverless-safe for Vercel)."""
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import os
 from typing import Optional
 
 import certifi
@@ -22,10 +24,14 @@ ORDERS_COL = "orders"
 CONFIRMATIONS_COL = "confirmations"
 OTPS_COL = "otps"
 
+IS_SERVERLESS = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
+
 
 class MongoManager:
     client: Optional[AsyncIOMotorClient] = None
     db: Optional[AsyncIOMotorDatabase] = None
+    loop: Optional[asyncio.AbstractEventLoop] = None
+    indexes_ready: bool = False
 
 
 mongo = MongoManager()
@@ -33,32 +39,67 @@ mongo = MongoManager()
 
 def _client_kwargs(uri: str) -> dict:
     kwargs: dict = {
-        "serverSelectionTimeoutMS": 10000,
+        "serverSelectionTimeoutMS": 5000,
+        "connectTimeoutMS": 5000,
+        "socketTimeoutMS": 10000,
+        "maxPoolSize": 5 if IS_SERVERLESS else 50,
     }
     if uri.startswith("mongodb+srv://") or "tls=true" in uri.lower():
         kwargs["tlsCAFile"] = certifi.where()
     return kwargs
 
 
-async def connect_to_mongo() -> AsyncIOMotorDatabase:
-    """Connect to MongoDB Atlas (or configured URI) and ensure indexes."""
+def _ensure_client() -> AsyncIOMotorDatabase:
+    """Create or refresh the Motor client tied to the current running event loop."""
     settings = get_settings()
-    if mongo.client is None:
-        logger.info("Connecting to MongoDB database '%s'", settings.mongodb_db_name)
+    current_loop: Optional[asyncio.AbstractEventLoop] = None
+    try:
+        current_loop = asyncio.get_running_loop()
+    except RuntimeError:
+        current_loop = None
+
+    needs_new = (
+        mongo.client is None
+        or mongo.db is None
+        or (current_loop is not None and mongo.loop is not current_loop)
+    )
+    if needs_new:
+        if mongo.client is not None:
+            try:
+                mongo.client.close()
+            except Exception:
+                pass
+        logger.info("Initializing MongoDB client for database '%s'", settings.mongodb_db_name)
         mongo.client = AsyncIOMotorClient(
             settings.mongodb_uri,
             **_client_kwargs(settings.mongodb_uri),
         )
         mongo.db = mongo.client[settings.mongodb_db_name]
-    await ensure_indexes(mongo.db)
+        mongo.loop = current_loop
     return mongo.db
 
 
+async def connect_to_mongo() -> AsyncIOMotorDatabase:
+    """Connect to MongoDB Atlas. Skips blocking index creation in serverless runtimes."""
+    db = _ensure_client()
+    if not IS_SERVERLESS and not mongo.indexes_ready:
+        try:
+            await ensure_indexes(db)
+            mongo.indexes_ready = True
+        except Exception as exc:
+            logger.warning("Index creation skipped on startup: %s", exc)
+    return db
+
+
 async def close_mongo_connection() -> None:
+    if IS_SERVERLESS:
+        return
     if mongo.client is not None:
         mongo.client.close()
         mongo.client = None
         mongo.db = None
+        mongo.loop = None
+        mongo.indexes_ready = False
         logger.info("Closed MongoDB connection")
 
 
@@ -115,12 +156,5 @@ async def ensure_indexes(db: AsyncIOMotorDatabase) -> None:
 
 
 def get_database() -> AsyncIOMotorDatabase:
-    """FastAPI dependency returning the active Motor database handle (lazy-init safe for serverless)."""
-    if mongo.db is None:
-        settings = get_settings()
-        mongo.client = AsyncIOMotorClient(
-            settings.mongodb_uri,
-            **_client_kwargs(settings.mongodb_uri),
-        )
-        mongo.db = mongo.client[settings.mongodb_db_name]
-    return mongo.db
+    """FastAPI dependency returning a Motor handle bound to the active event loop."""
+    return _ensure_client()

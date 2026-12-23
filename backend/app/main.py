@@ -6,15 +6,17 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.db import close_mongo_connection, connect_to_mongo
+from app.db import IS_SERVERLESS, close_mongo_connection, connect_to_mongo
 from app.routers import auth, cart, catalog, orders
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    await connect_to_mongo()
+    if not IS_SERVERLESS:
+        await connect_to_mongo()
     try:
         yield
     finally:
@@ -38,9 +40,26 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    @app.exception_handler(Exception)
+    async def unhandled_exception_handler(_request, exc: Exception) -> JSONResponse:
+        # Return structured JSON error instead of opaque HTML 500 on serverless
+        return JSONResponse(
+            status_code=500,
+            content={"detail": f"Internal server error: {type(exc).__name__}: {exc}"},
+        )
+
     @app.get("/health", tags=["health"])
     async def health() -> dict:
-        return {"status": "ok", "service": settings.app_name, "database": "mongodb"}
+        settings_now = get_settings()
+        return {
+            "status": "ok",
+            "service": settings_now.app_name,
+            "database": "mongodb",
+            "mongodb_uri_configured": bool(
+                settings_now.mongodb_uri and "localhost" not in settings_now.mongodb_uri
+            ),
+            "brevo_configured": bool(settings_now.brevo_api_key and settings_now.brevo_sender_email),
+        }
 
     app.include_router(auth.router)
     app.include_router(catalog.router)
