@@ -69,3 +69,5 @@ Tests use `mongomock-motor` so they verify every endpoint, import idempotency, g
 | `PATCH` | `/api/cart/items/{dish_id}` | Bearer | Update quantity (`0` removes item) |
 | `DELETE` | `/api/cart/items/{dish_id}` | Bearer | Remove dish from cart |
 | `DELETE` | `/api/cart` | Bearer | Clear cart |
+Day 2:
+backend verification completed
