@@ -176,6 +176,8 @@ export const api = {
     max_price_band?: number;
     is_open?: boolean;
     max_eta_minutes?: number;
+    lat?: number;
+    lng?: number;
     limit?: number;
   }): Promise<RestaurantListResponse> {
     const sp = new URLSearchParams();
@@ -279,6 +281,29 @@ export const api = {
   async cancelOrder(orderId: string): Promise<Order> {
     return request<Order>(`/api/orders/${encodeURIComponent(orderId)}/cancel`, {
       method: 'POST',
+    });
+  },
+
+  // Genie Agent (uses the 8 MCP tools)
+  async chatWithGenie(
+    message: string,
+    constraints?: Record<string, unknown>,
+  ): Promise<{
+    reply: string;
+    tool_trace: Array<{
+      tool: string;
+      arguments: Record<string, unknown>;
+      status: string;
+      summary: string;
+    }>;
+    pending_preview: OrderPreview | null;
+    clarifying_question: boolean;
+    refused_for_safety: boolean;
+    constraints: Record<string, unknown>;
+  }> {
+    return request('/api/agent/chat', {
+      method: 'POST',
+      body: JSON.stringify({ message, constraints }),
     });
   },
 };
