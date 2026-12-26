@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.db import IS_SERVERLESS, close_mongo_connection, connect_to_mongo
-from app.routers import auth, cart, catalog, orders
+from app.routers import agent, auth, cart, catalog, mcp, orders
 
 
 @asynccontextmanager
@@ -65,6 +65,8 @@ def create_app() -> FastAPI:
     app.include_router(catalog.router)
     app.include_router(cart.router)
     app.include_router(orders.router)
+    app.include_router(mcp.router)
+    app.include_router(agent.router)
     return app
 
 
