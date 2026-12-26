@@ -1,0 +1,26 @@
+services:
+  backend:
+    image: python:3.13-slim
+    working_dir: /app
+    volumes:
+      - ./:/app
+    env_file:
+      - ./backend/.env
+    command: >
+      sh -c "pip install --no-cache-dir -r backend/requirements.txt &&
+             uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000"
+    ports:
+      - "8000:8000"
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app/frontend
+    volumes:
+      - ./frontend:/app/frontend
+    command: >
+      sh -c "npm install --legacy-peer-deps &&
+             npm run dev -- --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
