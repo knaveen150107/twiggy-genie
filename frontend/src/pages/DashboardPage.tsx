@@ -3,6 +3,7 @@ import {
   AlertCircle,
   ArrowRight,
   Clock,
+  LocateFixed,
   Loader2,
   MapPin,
   Search,
@@ -17,7 +18,19 @@ import { CITIES, CUISINES, type Restaurant } from '../types';
 import { RestaurantCard } from '../components/RestaurantCard';
 
 export function DashboardPage() {
-  const { user, cart, city, setCity, filters, setFilters, clearFilters, navigate } = useApp();
+  const {
+    user,
+    cart,
+    city,
+    setCity,
+    userCoords,
+    locating,
+    detectCurrentLocation,
+    filters,
+    setFilters,
+    clearFilters,
+    navigate,
+  } = useApp();
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
@@ -34,6 +47,8 @@ export function DashboardPage() {
         min_rating: filters.minRating,
         max_eta_minutes: filters.maxEta,
         max_price_band: filters.maxPriceBand,
+        lat: userCoords?.lat,
+        lng: userCoords?.lng,
         limit: 60,
       });
       setRestaurants(res.items);
@@ -47,7 +62,7 @@ export function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [city, filters]);
+  }, [city, filters, userCoords]);
 
   useEffect(() => {
     const t = window.setTimeout(loadRestaurants, 180);
@@ -80,7 +95,7 @@ export function DashboardPage() {
         {/* Clean editorial location + search header */}
         <div className="flex flex-col gap-4 border-b border-[#f0f0f2] pb-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#6b7280]">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#6b7280]">
               <MapPin className="h-3.5 w-3.5 text-[#ff6501]" />
               <span>Delivering to</span>
               <select
@@ -95,6 +110,19 @@ export function DashboardPage() {
                   </option>
                 ))}
               </select>
+              <button
+                type="button"
+                disabled={locating}
+                onClick={detectCurrentLocation}
+                className="ml-1 inline-flex items-center gap-1 rounded-full border border-[#e5e7eb] bg-[#fafafa] px-2.5 py-1 text-[11px] font-semibold text-[#0a0a0c] transition-colors hover:border-[#ff6501] hover:text-[#ff6501] disabled:opacity-60"
+              >
+                {locating ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  <LocateFixed className="h-3 w-3 text-[#ff6501]" />
+                )}
+                {locating ? 'Locating…' : userCoords ? 'Update GPS' : 'Use current location'}
+              </button>
             </div>
             <h1 className="mt-1.5 font-display text-2xl font-extrabold tracking-tight text-[#0a0a0c] sm:text-3xl">
               {user?.name ? `Order now, ${user.name.split(' ')[0]}` : 'Order fresh nearby'}
