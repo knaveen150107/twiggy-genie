@@ -24,12 +24,45 @@ export interface SearchFilters {
   maxPriceBand?: number;
 }
 
+export interface UserCoords {
+  lat: number;
+  lng: number;
+}
+
+const CITY_COORDS: Record<(typeof CITIES)[number], UserCoords> = {
+  Bengaluru: { lat: 12.9716, lng: 77.5946 },
+  Mumbai: { lat: 19.076, lng: 72.8777 },
+  Delhi: { lat: 28.6139, lng: 77.209 },
+  Hyderabad: { lat: 17.385, lng: 78.4867 },
+  Chennai: { lat: 13.0827, lng: 80.2707 },
+  Pune: { lat: 18.5204, lng: 73.8567 },
+};
+
+function findNearestCity(lat: number, lng: number): (typeof CITIES)[number] {
+  let best: (typeof CITIES)[number] = 'Bengaluru';
+  let bestDist = Infinity;
+  for (const c of CITIES) {
+    const cc = CITY_COORDS[c];
+    const dLat = (lat - cc.lat) ** 2;
+    const dLng = (lng - cc.lng) ** 2;
+    const d = dLat + dLng;
+    if (d < bestDist) {
+      bestDist = d;
+      best = c;
+    }
+  }
+  return best;
+}
+
 interface AppContextValue {
   path: string;
   splashKey: number;
   navigate: (to: string) => void;
   city: string;
   setCity: (city: string) => void;
+  userCoords: UserCoords | null;
+  locating: boolean;
+  detectCurrentLocation: () => Promise<void>;
   filters: SearchFilters;
   setFilters: (next: Partial<SearchFilters>) => void;
   clearFilters: () => void;
@@ -60,6 +93,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [path, setPath] = useState<string>(() => window.location.pathname || '/');
   const [splashKey, setSplashKey] = useState<number>(0);
   const [city, setCity] = useState<string>('Bengaluru');
+  const [userCoords, setUserCoords] = useState<UserCoords | null>(null);
+  const [locating, setLocating] = useState<boolean>(false);
   const [filters, setFiltersState] = useState<SearchFilters>(DEFAULT_FILTERS);
   const [user, setUser] = useState<User | null>(null);
   const [cart, setCart] = useState<Cart | null>(null);
@@ -81,6 +116,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const shouldSplash =
       (currentPath === '/' && isAuthRoute(to)) ||
       (isAuthRoute(currentPath) && to === '/');
+
     if (shouldSplash) {
       setSplashKey((k) => k + 1);
       window.setTimeout(() => {
@@ -136,6 +172,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (me.profile?.city && CITIES.includes(me.profile.city as (typeof CITIES)[number])) {
         setCity(me.profile.city);
       }
+      if (me.profile?.lat != null && me.profile?.lng != null) {
+        setUserCoords({ lat: me.profile.lat, lng: me.profile.lng });
+      }
     } catch {
       api.logout();
       setUser(null);
@@ -147,10 +186,56 @@ export function AppProvider({ children }: { children: ReactNode }) {
     loadSession();
   }, [loadSession]);
 
+  const detectCurrentLocation = useCallback(async () => {
+    if (!navigator.geolocation) {
+      showToast('error', 'Geolocation is not supported in this browser.');
+      return;
+    }
+    setLocating(true);
+    try {
+      const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 10000,
+        });
+      });
+      const lat = Number(pos.coords.latitude.toFixed(5));
+      const lng = Number(pos.coords.longitude.toFixed(5));
+      const nearest = findNearestCity(lat, lng);
+      setUserCoords({ lat, lng });
+      setCity(nearest);
+
+      if (user) {
+        try {
+          const updated = await api.updateProfile({
+            ...user.profile,
+            allergens: user.profile.allergens || [],
+            city: nearest,
+            lat,
+            lng,
+          });
+          setUser(updated);
+        } catch {
+          // still keep local coordinates active
+        }
+      }
+      showToast('success', `Location updated (${lat.toFixed(3)}, ${lng.toFixed(3)} · near ${nearest})`);
+    } catch (err) {
+      const msg =
+        err instanceof GeolocationPositionError && err.code === err.PERMISSION_DENIED
+          ? 'Location permission denied. Please allow location access in your browser.'
+          : 'Could not detect your current location. Select a city manually.';
+      showToast('error', msg);
+    } finally {
+      setLocating(false);
+    }
+  }, [user, showToast]);
+
   const logout = useCallback(() => {
     api.logout();
     setUser(null);
     setCart(null);
+    setUserCoords(null);
     showToast('success', 'Signed out');
   }, [showToast]);
 
@@ -208,6 +293,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         navigate,
         city,
         setCity,
+        userCoords,
+        locating,
+        detectCurrentLocation,
         filters,
         setFilters,
         clearFilters,
