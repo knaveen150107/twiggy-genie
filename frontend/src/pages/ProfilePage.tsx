@@ -5,6 +5,7 @@ import {
   Eye,
   EyeOff,
   Loader2,
+  LocateFixed,
   Lock,
   LogOut,
   Mail,
@@ -26,7 +27,17 @@ interface ProfilePageProps {
 }
 
 export function ProfilePage({ initialTab = 'login' }: ProfilePageProps) {
-  const { user, city: globalCity, loadSession, logout, navigate, showToast } = useApp();
+  const {
+    user,
+    city: globalCity,
+    userCoords,
+    locating,
+    detectCurrentLocation,
+    loadSession,
+    logout,
+    navigate,
+    showToast,
+  } = useApp();
   const [tab, setTab] = useState<Tab>(initialTab);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -277,6 +288,22 @@ export function ProfilePage({ initialTab = 'login' }: ProfilePageProps) {
                     })}
                   </div>
                 </div>
+
+                <button
+                  type="button"
+                  disabled={locating}
+                  onClick={detectCurrentLocation}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#e5e7eb] bg-white px-3 py-2 text-xs font-semibold text-[#0a0a0c] transition-colors hover:border-[#ff6501] hover:text-[#ff6501] disabled:opacity-60"
+                >
+                  {locating ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <LocateFixed className="h-3.5 w-3.5 text-[#ff6501]" />
+                  )}
+                  {userCoords
+                    ? `GPS Saved (${userCoords.lat.toFixed(3)}, ${userCoords.lng.toFixed(3)}) — Update`
+                    : 'Use Current Location (GPS)'}
+                </button>
 
                 <button
                   type="button"
