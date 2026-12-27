@@ -20,6 +20,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from app.config import get_settings
 from app.models import normalize_allergens, normalize_diet
+from app.services.gemini_llm import run_gemini_turn
 from app.services.mcp_tools import execute_mcp_tool
 
 ALL_CITIES = ("Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune")
@@ -209,12 +210,24 @@ async def run_genie_turn(
     db: AsyncIOMotorDatabase,
     constraints_in: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Run one stateful Genie Agent turn using ONLY the authenticated MCP tools."""
+    """Run one stateful Genie Agent turn using Gemini (when configured) or deterministic fallback."""
     profile = current_user.get("profile", {}) or {}
     settings = get_settings()
+    constraints = extract_constraints(message, profile, constraints_in)
+
+    # Prefer Gemini Interactions API when GEMINI_API_KEY is configured
+    if settings.gemini_api_key:
+        gemini_result = await run_gemini_turn(
+            message=message,
+            current_user=current_user,
+            db=db,
+            constraints=constraints,
+        )
+        if gemini_result is not None:
+            return gemini_result
+
     lower = message.lower().strip()
     tool_trace: List[Dict[str, Any]] = []
-    constraints = extract_constraints(message, profile, constraints_in)
 
     async def call_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         result = await execute_mcp_tool(name, args, current_user, db)

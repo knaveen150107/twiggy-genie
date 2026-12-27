@@ -59,6 +59,7 @@ def create_app() -> FastAPI:
                 settings_now.mongodb_uri and "localhost" not in settings_now.mongodb_uri
             ),
             "brevo_configured": bool(settings_now.brevo_api_key and settings_now.brevo_sender_email),
+            "gemini_configured": bool(settings_now.gemini_api_key),
         }
 
     app.include_router(auth.router)

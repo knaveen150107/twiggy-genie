@@ -47,6 +47,11 @@ class Settings(BaseSettings):
     brevo_sender_name: str = "Twiggy"
     brevo_sms_sender: str = "Twiggy"
 
+    # Optional Gemini LLM API (Genie Agent uses Interactions API when set,
+    # falling back seamlessly to deterministic graph routing when unset)
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-flash-lite-latest"
+
     @property
     def cors_origin_list(self) -> List[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

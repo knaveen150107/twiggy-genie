@@ -34,6 +34,7 @@ class AgentChatResponse(BaseModel):
     clarifying_question: bool = False
     refused_for_safety: bool = False
     constraints: Dict[str, Any] = Field(default_factory=dict)
+    engine: str = "deterministic"
 
 
 @router.post("/chat", response_model=AgentChatResponse)
