@@ -16,6 +16,11 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4 {
@@ -138,15 +143,15 @@
 .otp-container {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: clamp(6px, 2vw, 10px);
 }
 
 .otp-box {
-  width: 48px;
-  height: 58px;
+  width: clamp(38px, 11.5vw, 48px);
+  height: clamp(48px, 13vw, 58px);
   border: 1.5px solid #d4d4d8;
   border-radius: 12px;
-  font-size: 1.5rem;
+  font-size: clamp(1.15rem, 4.5vw, 1.5rem);
   font-weight: 700;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   text-align: center;

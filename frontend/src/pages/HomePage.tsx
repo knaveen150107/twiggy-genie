@@ -82,44 +82,44 @@ export function HomePage() {
         }`}
       >
         <FloatingFoodBg />
-        <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
           {/* Left column */}
-          <div className="lg:col-span-6">
+          <div className="text-center lg:col-span-6 lg:text-left">
             <span className="inline-flex items-center rounded-full bg-white/15 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
               Food Ordering Made Simple
             </span>
 
-            <h1 className="mt-6 font-display text-5xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-[64px] lg:leading-[1.06]">
+            <h1 className="mt-5 font-display text-4xl font-extrabold tracking-tight text-white sm:mt-6 sm:text-6xl lg:text-[64px] lg:leading-[1.06]">
               Order Food
               <br />
               Delivered <span className="text-[#0a0a0c]">Fresh</span>
             </h1>
 
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-white/90 sm:text-lg">
+            <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-white/90 sm:mt-5 sm:text-lg lg:mx-0">
               Tell us what you&apos;re craving, discover great restaurants across 6 cities, and get
               it delivered fresh to your doorstep.
             </p>
 
             {/* Primary CTA buttons */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5 lg:justify-start">
               <button
                 type="button"
                 onClick={() => navigate('/genie')}
-                className="inline-flex items-center justify-center rounded-full bg-white px-8 py-4 text-sm font-bold text-[#0a0a0c] transition-all duration-200 hover:bg-[#0a0a0c] hover:text-white"
+                className="inline-flex items-center justify-center rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[#0a0a0c] transition-all duration-200 hover:bg-[#0a0a0c] hover:text-white sm:px-8 sm:py-4"
               >
                 Order with Genie
               </button>
               <button
                 type="button"
                 onClick={scrollToRestaurants}
-                className="inline-flex items-center justify-center rounded-full border border-white/70 bg-transparent px-8 py-4 text-sm font-semibold text-white transition-all duration-200 hover:bg-white hover:text-[#ff6501]"
+                className="inline-flex items-center justify-center rounded-full border border-white/70 bg-transparent px-7 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-white hover:text-[#ff6501] sm:px-8 sm:py-4"
               >
                 Browse Restaurants
               </button>
             </div>
 
             {/* Trust strip matching reference */}
-            <div className="mt-9 flex flex-wrap items-center gap-6 text-xs font-semibold text-white/95 sm:gap-8 sm:text-sm">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-white/95 sm:mt-9 sm:gap-8 sm:text-sm lg:justify-start">
               <span className="inline-flex items-center gap-2">
                 <UtensilsCrossed className="h-4 w-4 text-white" />
                 Verified Kitchens
@@ -136,15 +136,15 @@ export function HomePage() {
           </div>
 
           {/* Right column: Large spinning wooden Indian thali platter */}
-          <div className="thali-stage relative flex items-center justify-center lg:col-span-6">
+          <div className="thali-stage relative flex items-center justify-center py-2 lg:col-span-6 lg:py-0">
             {/* Soft warm white glow */}
-            <div className="pointer-events-none absolute h-[380px] w-[380px] rounded-full bg-white/20 blur-3xl sm:h-[560px] sm:w-[560px] lg:h-[600px] lg:w-[600px]" />
+            <div className="pointer-events-none absolute h-[280px] w-[280px] rounded-full bg-white/20 blur-3xl sm:h-[480px] sm:w-[480px] lg:h-[600px] lg:w-[600px]" />
             {/* Counter-rotating subtle dashed ring */}
-            <div className="animate-ring-spin pointer-events-none absolute h-[390px] w-[390px] rounded-full border border-dashed border-white/45 sm:h-[575px] sm:w-[575px] lg:h-[615px] lg:w-[615px]" />
+            <div className="animate-ring-spin pointer-events-none absolute h-[290px] w-[290px] rounded-full border border-dashed border-white/45 sm:h-[495px] sm:w-[495px] lg:h-[615px] lg:w-[615px]" />
             {/* Solid soft inner ring */}
-            <div className="pointer-events-none absolute h-[360px] w-[360px] rounded-full ring-2 ring-white/35 sm:h-[540px] sm:w-[540px] lg:h-[580px] lg:w-[580px]" />
+            <div className="pointer-events-none absolute h-[270px] w-[270px] rounded-full ring-2 ring-white/35 sm:h-[460px] sm:w-[460px] lg:h-[580px] lg:w-[580px]" />
             {/* Cropped circular wooden thali platter spinning seamlessly */}
-            <div className="relative h-[340px] w-[340px] overflow-hidden rounded-full bg-white shadow-[0_32px_75px_-14px_rgba(0,0,0,0.42)] sm:h-[520px] sm:w-[520px] lg:h-[560px] lg:w-[560px]">
+            <div className="relative h-[255px] w-[255px] overflow-hidden rounded-full bg-white shadow-[0_32px_75px_-14px_rgba(0,0,0,0.42)] sm:h-[440px] sm:w-[440px] lg:h-[560px] lg:w-[560px]">
               <img
                 src="/images/thali-hero.jpg"
                 alt="Overhead wooden Indian thali platter with biryani, butter chicken, pulao, paneer, noodles, idli, gulab jamun, and salad"

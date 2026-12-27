@@ -163,29 +163,29 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => navigate(`/restaurant/${featured.id}`)}
-              className="group relative h-64 overflow-hidden rounded-2xl bg-[#111] text-left sm:h-72 lg:col-span-8"
+              className="group relative h-56 overflow-hidden rounded-2xl bg-[#111] text-left sm:h-72 lg:col-span-8"
             >
               <img
                 src={getCuisineImage(featured.cuisine)}
                 alt={featured.name}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-              <div className="absolute right-6 bottom-6 left-6 flex items-end justify-between gap-4 text-white">
-                <div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+              <div className="absolute right-4 bottom-4 left-4 flex flex-col items-start justify-between gap-2.5 text-white sm:right-6 sm:bottom-6 sm:left-6 sm:flex-row sm:items-end sm:gap-4">
+                <div className="min-w-0">
                   <p className="text-[11px] font-bold tracking-wider text-[#ff9b54] uppercase">
                     Top Rated in {city}
                   </p>
-                  <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">
+                  <h2 className="mt-0.5 font-display text-xl font-extrabold leading-tight sm:mt-1 sm:text-3xl">
                     {featured.name}
                   </h2>
-                  <p className="mt-1 text-sm text-white/85">
+                  <p className="mt-0.5 text-xs text-white/85 sm:mt-1 sm:text-sm">
                     {featured.cuisine}
                     {featured.eta_minutes ? ` · ${featured.eta_minutes} mins` : ''}
                     {` · ${featured.rating.toFixed(1)} rating`}
                   </p>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0a0a0c] transition-colors group-hover:bg-[#ff6501] group-hover:text-white">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0a0a0c] transition-colors group-hover:bg-[#ff6501] group-hover:text-white sm:px-4 sm:py-2">
                   Menu <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </div>

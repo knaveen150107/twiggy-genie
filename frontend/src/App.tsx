@@ -66,14 +66,16 @@ function AppShell() {
         }}
       />
 
-      <div key={path} className="animate-page-enter flex-1 overflow-x-clip">
+      <div key={path} className={`animate-page-enter flex-1 overflow-x-clip ${user ? 'pb-16 md:pb-0' : ''}`}>
         {renderPage()}
       </div>
 
       {toast && (
         <div
           role="status"
-          className={`fixed right-4 bottom-5 z-[60] flex max-w-sm items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-xl ${
+          className={`fixed right-3 left-3 z-[60] flex items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-xl sm:right-4 sm:left-auto sm:max-w-sm ${
+            user ? 'bottom-20 md:bottom-5' : 'bottom-5'
+          } ${
             toast.kind === 'success' ? 'bg-[#1ba672]' : 'bg-[#e43b4f]'
           }`}
         >

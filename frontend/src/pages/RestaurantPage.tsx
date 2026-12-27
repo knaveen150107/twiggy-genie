@@ -115,9 +115,9 @@ export function RestaurantPage({ restaurantId }: RestaurantPageProps) {
               className={`h-56 w-full object-cover sm:h-64 ${restaurant.is_open ? '' : 'grayscale opacity-70'}`}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
-            <div className="absolute right-6 bottom-6 left-6 text-white">
+            <div className="absolute right-4 bottom-4 left-4 text-white sm:right-6 sm:bottom-6 sm:left-6">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-4xl">
+                <h1 className="font-display text-xl font-extrabold tracking-tight sm:text-4xl">
                   {restaurant.name}
                 </h1>
                 {!restaurant.is_open && (
@@ -157,7 +157,7 @@ export function RestaurantPage({ restaurantId }: RestaurantPageProps) {
           )}
 
           {/* Filters */}
-          <div className="mt-6 flex flex-wrap items-center gap-2 rounded-2xl border border-[#e9e9eb] bg-white p-3">
+          <div className="no-scrollbar mt-5 flex flex-nowrap items-center gap-2 overflow-x-auto rounded-2xl border border-[#e9e9eb] bg-white p-2.5 sm:mt-6 sm:flex-wrap sm:overflow-visible sm:p-3">
             {(['', 'veg', 'jain', 'egg'] as const).map((d) => {
               const active = dietFilter === d;
               return (

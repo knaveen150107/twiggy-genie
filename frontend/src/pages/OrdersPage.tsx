@@ -190,9 +190,16 @@ export function OrdersPage({ focusOrderId }: OrdersPageProps) {
 
                 {/* Progress stepper */}
                 {order.status !== 'CANCELLED' && (
-                  <div className="mt-5 grid grid-cols-5 gap-2">
+                  <div className="mt-5 grid grid-cols-5 gap-1.5 sm:gap-2">
                     {LIFECYCLE.map((stage, i) => {
                       const done = stepIdx >= i;
+                      const shortLabels: Record<string, string> = {
+                        PLACED: 'Placed',
+                        ACCEPTED: 'Accept',
+                        PREPARING: 'Prep',
+                        OUT_FOR_DELIVERY: 'OTW',
+                        DELIVERED: 'Done',
+                      };
                       return (
                         <div key={stage} className="text-center">
                           <div
@@ -201,12 +208,13 @@ export function OrdersPage({ focusOrderId }: OrdersPageProps) {
                             }`}
                           />
                           <p
-                            className={`mt-1.5 flex items-center justify-center gap-1 text-[10px] font-bold ${
+                            className={`mt-1.5 flex items-center justify-center gap-1 text-[9px] font-bold sm:text-[10px] ${
                               done ? 'text-[#1ba672]' : 'text-[#8b8f9c]'
                             }`}
                           >
                             {done && <CheckCircle2 className="hidden h-3 w-3 sm:inline" />}
-                            <span className="truncate">{stage.replace(/_/g, ' ')}</span>
+                            <span className="sm:hidden">{shortLabels[stage]}</span>
+                            <span className="hidden truncate sm:inline">{stage.replace(/_/g, ' ')}</span>
                           </p>
                         </div>
                       );

@@ -139,23 +139,23 @@ export function GeniePage() {
   };
 
   return (
-    <main className="mx-auto flex max-w-4xl flex-col px-4 pt-4 pb-10 sm:px-6">
-      <div className="overflow-hidden rounded-3xl border border-[#e7e7ea] bg-white shadow-sm">
+    <main className="mx-auto flex max-w-4xl flex-col px-2.5 pt-3 pb-6 sm:px-6 sm:pt-4 sm:pb-10">
+      <div className="overflow-hidden rounded-2xl border border-[#e7e7ea] bg-white shadow-sm sm:rounded-3xl">
         {/* Clean Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0f0f2] px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0a0a0c] text-white">
-              <UtensilsCrossed className="h-5 w-5" />
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#f0f0f2] px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0a0a0c] text-white sm:h-10 sm:w-10 sm:rounded-2xl">
+              <UtensilsCrossed className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
             <div>
-              <h1 className="font-display text-lg font-extrabold text-[#0a0a0c]">Twiggy Genie</h1>
-              <p className="text-xs text-[#6b7280]">
-                Connected to Remote MCP (`/mcp`) · 8 authenticated tools
+              <h1 className="font-display text-base font-extrabold text-[#0a0a0c] sm:text-lg">Twiggy Genie</h1>
+              <p className="text-[11px] text-[#6b7280] sm:text-xs">
+                Remote MCP (`/mcp`) · 8 tools
               </p>
             </div>
           </div>
           {user && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f7f0] px-3 py-1 text-[11px] font-bold text-[#1ba672]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f7f0] px-2.5 py-1 text-[10px] font-bold text-[#1ba672] sm:px-3 sm:text-[11px]">
               <ShieldCheck className="h-3.5 w-3.5" />
               {user.profile.diet ? user.profile.diet.toUpperCase() : 'Guardrails active'}
             </span>
@@ -163,14 +163,14 @@ export function GeniePage() {
         </div>
 
         {/* Messages */}
-        <div className="h-[58vh] space-y-4 overflow-y-auto bg-[#fafafa] px-5 py-5 sm:px-6">
+        <div className="h-[calc(100dvh-310px)] max-h-[600px] min-h-[340px] space-y-3.5 overflow-y-auto bg-[#fafafa] px-3.5 py-4 sm:space-y-4 sm:px-6 sm:py-5">
           {messages.map((msg) => (
             <div
               key={msg.id}
               className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
             >
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line ${
+                className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-line sm:max-w-[85%] sm:px-4 sm:py-3 sm:text-sm ${
                   msg.role === 'user'
                     ? 'bg-[#0a0a0c] text-white'
                     : msg.refusedForSafety
@@ -183,7 +183,7 @@ export function GeniePage() {
 
               {/* Inspectable MCP Tool Trace */}
               {msg.toolTrace && msg.toolTrace.length > 0 && (
-                <div className="mt-1.5 w-full max-w-[85%]">
+                <div className="mt-1.5 w-full max-w-[92%] sm:max-w-[85%]">
                   <button
                     type="button"
                     onClick={() => setOpenTraceId((id) => (id === msg.id ? null : msg.id))}
@@ -227,7 +227,7 @@ export function GeniePage() {
 
               {/* Explicit Approval Order Preview Card */}
               {msg.preview && (
-                <div className="mt-2.5 w-full max-w-[85%] rounded-2xl border border-[#1ba672]/35 bg-white p-4 shadow-xs">
+                <div className="mt-2.5 w-full max-w-[92%] rounded-2xl border border-[#1ba672]/35 bg-white p-3.5 shadow-xs sm:max-w-[85%] sm:p-4">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 text-xs font-bold text-[#1ba672]">
                       <CheckCircle2 className="h-4 w-4" />

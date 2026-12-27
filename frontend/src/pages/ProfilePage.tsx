@@ -342,7 +342,7 @@ export function ProfilePage({ initialTab = 'login' }: ProfilePageProps) {
   return (
     <div className="grid min-h-[calc(100dvh-76px)] grid-cols-1 bg-white lg:grid-cols-2">
       {/* LEFT PANEL: Innovative Orange Brand Side (50%) with Wavy Organic Right Edge */}
-      <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#ff7a18] via-[#ff6501] to-[#dc4600] px-8 pt-10 pb-12 text-white lg:px-16 lg:py-12">
+      <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#ff7a18] via-[#ff6501] to-[#dc4600] px-5 py-6 text-white sm:px-8 sm:py-8 lg:px-16 lg:py-12">
         {/* Decorative subtle translucent background circles */}
         <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -right-12 -bottom-24 h-80 w-80 rounded-full bg-black/15 blur-3xl" />
@@ -358,27 +358,27 @@ export function ProfilePage({ initialTab = 'login' }: ProfilePageProps) {
             Back to Home
           </button>
 
-          <div className="mt-8 flex items-center gap-3.5">
+          <div className="mt-4 flex items-center gap-3 lg:mt-8 lg:gap-3.5">
             <TwiggyLogo size="lg" />
             <span
               style={{ fontFamily: '"Caveat", cursive' }}
-              className="-rotate-6 text-6xl font-bold tracking-wide text-white sm:text-7xl"
+              className="-rotate-6 text-5xl font-bold tracking-wide text-white sm:text-6xl lg:text-7xl"
             >
               Twiggy
             </span>
           </div>
 
-          <h2 className="mt-8 max-w-sm font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+          <h2 className="mt-4 max-w-sm font-display text-xl font-extrabold leading-tight sm:text-2xl lg:mt-8 lg:text-3xl">
             Fresh meals, tailored safely to your taste.
           </h2>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/90">
+          <p className="mt-2 hidden max-w-sm text-sm leading-relaxed text-white/90 sm:block lg:mt-3">
             Explore 120+ kitchens and 3,000 dishes across 6 cities with real-time delivery ETAs and
             built-in dietary protection.
           </p>
         </div>
 
-        {/* Visual dish preview cluster + stats */}
-        <div className="relative z-10 mt-10">
+        {/* Visual dish preview cluster + stats (desktop/tablet) */}
+        <div className="relative z-10 mt-10 hidden lg:block">
           <div className="mb-6 flex items-center -space-x-4">
             <img
               src="/images/biryani.jpg"
@@ -437,10 +437,10 @@ export function ProfilePage({ initialTab = 'login' }: ProfilePageProps) {
       </aside>
 
       {/* RIGHT PANEL: Crisp White Auth Form (50%) */}
-      <main className="flex items-center justify-center px-6 py-10 sm:px-10 lg:px-12">
+      <main className="flex items-start justify-center px-4 py-7 sm:px-10 sm:py-10 lg:items-center lg:px-12">
         <div className="w-full max-w-md">
-          <div className="mb-6">
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0a0a0c]">
+          <div className="mb-5 sm:mb-6">
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#0a0a0c] sm:text-3xl">
               {tab === 'login'
                 ? forgotMode
                   ? 'Reset your password'
