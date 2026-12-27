@@ -1,4 +1,4 @@
-import { Home, LogOut, MessageSquare, Package, ShoppingBag, Store, User as UserIcon } from 'lucide-react';
+import { Home, LogOut, MessageSquare, Package, ShoppingBag, User as UserIcon } from 'lucide-react';
 import { type Cart, type User } from '../types';
 
 interface NavbarProps {
@@ -26,23 +26,11 @@ export function Navbar({
 
   const navItems = [
     { label: 'Home', to: '/' },
-    { label: 'Restaurants', to: '/#restaurants' },
     { label: 'Discover', to: '/genie' },
     { label: 'Orders', to: '/orders' },
   ];
 
   const handleNavClick = (to: string) => {
-    if (to === '/#restaurants') {
-      if (currentPath !== '/') {
-        onNavigate('/');
-        window.setTimeout(() => {
-          document.getElementById('restaurants-section')?.scrollIntoView({ behavior: 'smooth' });
-        }, 120);
-      } else {
-        document.getElementById('restaurants-section')?.scrollIntoView({ behavior: 'smooth' });
-      }
-      return;
-    }
     onNavigate(to);
   };
 
@@ -157,10 +145,9 @@ export function Navbar({
           aria-label="Mobile navigation"
           className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#e7e7ea] bg-white/95 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden"
         >
-          <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
+          <div className="mx-auto grid max-w-md grid-cols-4 items-center gap-1">
             {[
               { label: 'Home', to: '/', Icon: Home, active: currentPath === '/' },
-              { label: 'Kitchens', to: '/#restaurants', Icon: Store, active: false },
               { label: 'Genie', to: '/genie', Icon: MessageSquare, active: currentPath.startsWith('/genie') },
               { label: 'Orders', to: '/orders', Icon: Package, active: currentPath.startsWith('/orders') },
               { label: 'Cart', to: '/cart', Icon: ShoppingBag, active: currentPath.startsWith('/cart'), badge: itemCount },

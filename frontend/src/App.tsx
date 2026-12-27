@@ -11,8 +11,21 @@ import { GeniePage } from './pages/GeniePage';
 import { PaintSplashOverlay } from './components/PaintSplashOverlay';
 
 function AppShell() {
-  const { path, splashKey, navigate, city, setCity, filters, setFilters, clearFilters, user, cart, logout, toast } =
+  const { path, splashKey, navigate, city, setCity, filters, setFilters, clearFilters, user, authLoading, cart, logout, toast } =
     useApp();
+
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <span
+          style={{ fontFamily: '"Caveat", cursive' }}
+          className="animate-pulse text-5xl font-bold tracking-wide text-[#ff6501]"
+        >
+          Twiggy
+        </span>
+      </div>
+    );
+  }
 
   const renderPage = () => {
     const restMatch = path.match(/^\/restaurant\/([^/]+)$/);

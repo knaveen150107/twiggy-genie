@@ -42,9 +42,9 @@ export function FloatingFoodBg() {
         <span
           key={idx}
           style={{ top, left, animationDelay: delay }}
-          className={`absolute text-white/[0.19] ${cls}`}
+          className={`absolute text-white/[0.25] ${cls}`}
         >
-          <Icon style={{ width: size, height: size }} strokeWidth={1.6} />
+          <Icon style={{ width: size, height: size }} strokeWidth={1.65} />
         </span>
       ))}
     </div>

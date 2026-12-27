@@ -67,6 +67,7 @@ interface AppContextValue {
   setFilters: (next: Partial<SearchFilters>) => void;
   clearFilters: () => void;
   user: User | null;
+  authLoading: boolean;
   cart: Cart | null;
   loadSession: () => Promise<void>;
   logout: () => void;
@@ -97,6 +98,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [locating, setLocating] = useState<boolean>(false);
   const [filters, setFiltersState] = useState<SearchFilters>(DEFAULT_FILTERS);
   const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState<boolean>(() => Boolean(getStoredToken()));
   const [cart, setCart] = useState<Cart | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
 
@@ -163,6 +165,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!getStoredToken()) {
       setUser(null);
       setCart(null);
+      setAuthLoading(false);
       return;
     }
     try {
@@ -179,6 +182,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       api.logout();
       setUser(null);
       setCart(null);
+    } finally {
+      setAuthLoading(false);
     }
   }, []);
 
@@ -300,6 +305,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setFilters,
         clearFilters,
         user,
+        authLoading,
         cart,
         loadSession,
         logout,
